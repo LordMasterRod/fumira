@@ -1,0 +1,30 @@
+# En local : docker compose up --build, puis http://localhost:8080
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fumira
+      POSTGRES_PASSWORD: fumira
+      POSTGRES_DB: fumira
+    ports: ["5432:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fumira"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: postgres://fumira:fumira@db:5432/fumira
+      PUBLIC_URL: http://localhost:8080
+      SECURE_COOKIES: "false"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@fumira.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changez-moi-1}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      DEMO_PAYMENTS: ${DEMO_PAYMENTS:-true}   # ignoré dès qu'une clé Stripe est définie
+volumes:
+  data:

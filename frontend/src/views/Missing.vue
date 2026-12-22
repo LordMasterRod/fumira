@@ -1,0 +1,1 @@
+<template><div class="wrap page narrow stack"><h1>Cette page n'existe pas</h1><p class="lead">Le lien est peut-être ancien.</p><RouterLink to="/boutique" class="btn">Voir la boutique</RouterLink></div></template>

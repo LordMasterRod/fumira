@@ -1,0 +1,39 @@
+# Render > New > Blueprint : crée le site et la base en une fois.
+databases:
+  - name: fumira-db
+    plan: basic-256mb        # une base « free » est supprimée après 30 jours
+    databaseName: fumira
+    user: fumira
+    region: frankfurt
+    ipAllowList: []          # la base n'est joignable que depuis Render
+
+services:
+  - type: web
+    name: fumira
+    runtime: docker
+    plan: starter            # « free » convient pour un essai, mais le site s'endort
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fumira-db
+          property: connectionString
+      - key: CURRENCY
+        value: usd
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Facultatif : e-mails
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # À ajouter quand vous aurez votre domaine :
+      # - key: PUBLIC_URL
+      #   value: https://www.votre-domaine.com
